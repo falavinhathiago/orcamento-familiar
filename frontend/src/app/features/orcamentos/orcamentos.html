@@ -1,0 +1,97 @@
+<article class="painel">
+  <header class="painel-cabecalho">
+    <div>
+      <h2>Orçamentos de {{ store.rotulo() }}</h2>
+      <small class="muted">Defina um limite mensal para cada categoria de despesa.</small>
+    </div>
+    <button type="button" class="btn btn-secundario" (click)="copiarMesAnterior()">
+      Copiar de {{ mesAnterior() }}
+    </button>
+  </header>
+
+  <div class="totais">
+    <span
+      >Total orçado <strong>{{ totais().orcado | currency }}</strong></span
+    >
+    <span
+      >Gasto nas categorias orçadas
+      <strong [class.texto-erro]="totais().gasto > totais().orcado">{{
+        totais().gasto | currency
+      }}</strong></span
+    >
+    <span
+      >Disponível
+      <strong [class.texto-erro]="totais().orcado - totais().gasto < 0">{{
+        totais().orcado - totais().gasto | currency
+      }}</strong></span
+    >
+  </div>
+
+  <div class="tabela-container">
+    <table class="tabela">
+      <thead>
+        <tr>
+          <th>Categoria</th>
+          <th class="direita">Gasto</th>
+          <th>Limite (R$)</th>
+          <th class="coluna-progresso">Utilização</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (l of linhas(); track l.categoriaId) {
+          <tr>
+            <td>
+              <span class="chip" [style.--cor]="l.cor">{{ l.nome }}</span>
+            </td>
+            <td class="direita">{{ l.gasto | currency }}</td>
+            <td>
+              <input
+                type="number"
+                min="0.01"
+                step="0.01"
+                class="input-limite"
+                placeholder="Sem limite"
+                [value]="rascunho()[l.categoriaId]"
+                (input)="alterarRascunho(l.categoriaId, $any($event.target).value)"
+                (keyup.enter)="salvar(l)"
+                [attr.aria-label]="'Limite de ' + l.nome"
+              />
+            </td>
+            <td>
+              @if (l.limite !== null) {
+                <div class="barra" [class.barra-excedida]="percentual(l) > 100">
+                  <div
+                    class="barra-preenchida"
+                    [style.width.%]="percentual(l) > 100 ? 100 : percentual(l)"
+                  ></div>
+                </div>
+                <small class="muted" [class.texto-erro]="percentual(l) > 100"
+                  >{{ percentual(l) | number: '1.0-1' }}%</small
+                >
+              } @else {
+                <small class="muted">—</small>
+              }
+            </td>
+            <td class="acoes-linha">
+              <button type="button" class="btn-link" [disabled]="!alterado(l)" (click)="salvar(l)">
+                Salvar
+              </button>
+              @if (l.orcamentoId) {
+                <button type="button" class="btn-link texto-erro" (click)="remover(l)">
+                  Remover
+                </button>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5" class="vazio">
+              Cadastre categorias de despesa para definir orçamentos.
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</article>

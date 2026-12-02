@@ -1,0 +1,31 @@
+<header class="topo">
+  <div class="topo-conteudo">
+    <a routerLink="/" class="marca">
+      <span class="marca-icone">R$</span>
+      <h1>Orçamento Familiar</h1>
+    </a>
+    <nav class="menu">
+      @for (item of menu; track item.rota) {
+        <a
+          [routerLink]="item.rota"
+          routerLinkActive="ativo"
+          [routerLinkActiveOptions]="{ exact: item.exato }"
+          >{{ item.rotulo }}</a
+        >
+      }
+    </nav>
+    <app-competencia-seletor />
+  </div>
+</header>
+
+<main class="conteudo">
+  <router-outlet />
+</main>
+
+<div class="toasts" aria-live="polite">
+  @for (n of notificacao.notificacoes(); track n.id) {
+    <div class="toast" [class.toast-erro]="n.tipo === 'erro'" (click)="notificacao.fechar(n.id)">
+      {{ n.mensagem }}
+    </div>
+  }
+</div>

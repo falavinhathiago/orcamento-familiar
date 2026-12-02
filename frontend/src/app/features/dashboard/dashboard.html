@@ -1,0 +1,124 @@
+@if (resumo.value(); as r) {
+  <section class="cards">
+    <article class="card card-receita">
+      <span class="card-titulo">Receitas</span>
+      <strong class="card-valor">{{ r.totalReceitas | currency }}</strong>
+    </article>
+    <article class="card card-despesa">
+      <span class="card-titulo">Despesas</span>
+      <strong class="card-valor">{{ r.totalDespesas | currency }}</strong>
+    </article>
+    <article class="card" [class.card-negativo]="r.saldo < 0" [class.card-positivo]="r.saldo >= 0">
+      <span class="card-titulo">Saldo do mês</span>
+      <strong class="card-valor">{{ r.saldo | currency }}</strong>
+    </article>
+    <article class="card">
+      <span class="card-titulo">Orçado</span>
+      <strong class="card-valor">{{ r.totalOrcado | currency }}</strong>
+      @if (percentualOrcadoUsado() !== null) {
+        <small>{{ percentualOrcadoUsado() | number: '1.0-1' }}% utilizado</small>
+      }
+    </article>
+  </section>
+
+  <section class="grid-2">
+    <article class="painel">
+      <header class="painel-cabecalho">
+        <h2>Despesas por categoria</h2>
+        <a routerLink="/orcamentos" class="link">Ajustar orçamentos</a>
+      </header>
+      @if (despesas().length) {
+        <div class="despesas-layout">
+          <div
+            class="donut"
+            [style.background]="graficoDespesas()"
+            role="img"
+            aria-label="Distribuição das despesas"
+          >
+            <div class="donut-centro">
+              <small>Total</small>
+              <strong>{{ r.totalDespesas | currency }}</strong>
+            </div>
+          </div>
+          <ul class="lista-categorias">
+            @for (d of despesas(); track d.categoriaId) {
+              <li>
+                <div class="linha">
+                  <span class="chip" [style.--cor]="d.cor">{{ d.nome }}</span>
+                  <span>
+                    {{ d.total | currency }}
+                    @if (d.limite !== null) {
+                      <small class="muted">/ {{ d.limite | currency }}</small>
+                    }
+                  </span>
+                </div>
+                @if (d.limite !== null) {
+                  <div class="barra" [class.barra-excedida]="d.excedido">
+                    <div
+                      class="barra-preenchida"
+                      [style.width.%]="largura(d.percentualUtilizado)"
+                    ></div>
+                  </div>
+                  <small [class.texto-erro]="d.excedido" class="muted">
+                    {{ d.percentualUtilizado | number: '1.0-1' }}% do orçamento
+                    @if (d.excedido) {
+                      — excedido em {{ d.total - d.limite | currency }}
+                    }
+                  </small>
+                }
+              </li>
+            }
+          </ul>
+        </div>
+      } @else {
+        <p class="vazio">Nenhuma despesa ou orçamento neste mês.</p>
+      }
+    </article>
+
+    <div class="coluna">
+      <article class="painel">
+        <header class="painel-cabecalho"><h2>Receitas</h2></header>
+        @for (rc of receitas(); track rc.categoriaId) {
+          <div class="linha">
+            <span class="chip" [style.--cor]="rc.cor">{{ rc.nome }}</span>
+            <strong class="texto-receita">{{ rc.total | currency }}</strong>
+          </div>
+        } @empty {
+          <p class="vazio">Nenhuma receita registrada.</p>
+        }
+      </article>
+
+      <article class="painel">
+        <header class="painel-cabecalho">
+          <h2>Últimos lançamentos</h2>
+          <a routerLink="/lancamentos" class="link">Ver todos</a>
+        </header>
+        @for (l of ultimosLancamentos(); track l.id) {
+          <div class="linha">
+            <span>
+              <small class="muted">{{ l.data | date: 'dd/MM' }}</small>
+              {{ l.descricao }}
+              <small class="muted">· {{ categoriaPorId().get(l.categoriaId)?.nome }}</small>
+            </span>
+            <strong
+              [class.texto-receita]="l.tipo === 'RECEITA'"
+              [class.texto-despesa]="l.tipo === 'DESPESA'"
+            >
+              {{ l.tipo === 'DESPESA' ? '-' : '+' }}{{ l.valor | currency }}
+            </strong>
+          </div>
+        } @empty {
+          <p class="vazio">
+            Sem lançamentos. <a routerLink="/lancamentos" class="link">Registrar o primeiro</a>
+          </p>
+        }
+      </article>
+    </div>
+  </section>
+} @else if (resumo.isLoading()) {
+  <p class="vazio">Carregando...</p>
+} @else if (resumo.error()) {
+  <p class="vazio texto-erro">
+    Não foi possível carregar o resumo. Verifique se a API está em execução.
+  </p>
+}
