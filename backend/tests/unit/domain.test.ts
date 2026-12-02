@@ -15,6 +15,10 @@ describe('Money', () => {
     expect(Money.fromDecimal(0.1).somar(Money.fromDecimal(0.2)).valor).toBe(0.3);
   });
 
+  it('arredonda meio centavo para cima', () => {
+    expect(Money.fromDecimal(10.075).centavos).toBe(1008);
+  });
+
   it('calcula percentual', () => {
     expect(Money.fromDecimal(250).percentualDe(Money.fromDecimal(1000))).toBe(25);
   });
@@ -60,6 +64,12 @@ describe('Lancamento', () => {
     expect(() =>
       Lancamento.registrar({ descricao: 'Inválido', valor: Money.fromDecimal(0), data: '2025-03-10', categoria: mercado }),
     ).toThrow('maior que zero');
+  });
+
+  it('rejeita data fora do intervalo de competências', () => {
+    expect(() =>
+      Lancamento.registrar({ descricao: 'Antigo', valor: Money.fromDecimal(10), data: '1999-12-31', categoria: mercado }),
+    ).toThrow('Ano da competência');
   });
 });
 

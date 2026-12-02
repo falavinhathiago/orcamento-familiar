@@ -47,4 +47,8 @@ describe('Casos de uso', () => {
     const maio = await casos.lancamentos.listar.execute({ ano: 2025, mes: 5 });
     expect(maio.map((l) => l.descricao)).toEqual(['Maio']);
   });
+
+  it('exige ano e mês juntos no filtro de lançamentos', async () => {
+    await expect(casos.lancamentos.listar.execute({ ano: 2025 })).rejects.toThrow('ano e mês juntos');
+  });
 });
