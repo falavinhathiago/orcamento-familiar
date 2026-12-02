@@ -13,8 +13,8 @@ export const erroInterceptor: HttpInterceptorFn = (req, next) => {
       } | null;
       const detalhe = corpo?.detalhes?.map((d) => `${d.campo}: ${d.mensagem}`).join('; ');
       notificacao.erro(
-        erro.status === 0
-          ? 'Não foi possível conectar à API'
+        erro.status === 0 || (erro.status >= 500 && !corpo?.mensagem)
+          ? 'Não foi possível conectar à API. Verifique se ela está em execução.'
           : [corpo?.mensagem ?? 'Erro inesperado', detalhe].filter(Boolean).join(' — '),
       );
       return throwError(() => erro);

@@ -24,6 +24,7 @@ export class NotificacaoService {
   }
 
   private adicionar(tipo: Notificacao['tipo'], mensagem: string): void {
+    if (this.notificacoes().some((n) => n.tipo === tipo && n.mensagem === mensagem)) return;
     const id = ++this.proximoId;
     this.notificacoes.update((lista) => [...lista, { id, tipo, mensagem }]);
     setTimeout(() => this.fechar(id), 4000);
