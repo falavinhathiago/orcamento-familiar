@@ -118,7 +118,7 @@
           </tr>
         </thead>
         <tbody>
-          @for (l of lancamentos.value() ?? []; track l.id) {
+          @for (l of lancamentos.hasValue() ? lancamentos.value() : []; track l.id) {
             <tr [class.selecionado]="editando()?.id === l.id">
               <td>{{ l.data | date: 'dd/MM/yyyy' }}</td>
               <td>{{ l.descricao }}</td>
@@ -146,9 +146,11 @@
             <tr>
               <td colspan="6" class="vazio">
                 {{
-                  lancamentos.isLoading()
-                    ? 'Carregando...'
-                    : 'Nenhum lançamento encontrado neste mês.'
+                  lancamentos.error()
+                    ? 'Não foi possível carregar os lançamentos.'
+                    : lancamentos.isLoading()
+                      ? 'Carregando...'
+                      : 'Nenhum lançamento encontrado neste mês.'
                 }}
               </td>
             </tr>

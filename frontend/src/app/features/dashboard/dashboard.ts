@@ -6,6 +6,7 @@ import { CategoriasService } from '../../core/services/categorias.service';
 import { LancamentosService } from '../../core/services/lancamentos.service';
 import { ResumoService } from '../../core/services/resumo.service';
 import { CompetenciaStore } from '../../core/state/competencia.store';
+import { valor } from '../../core/utils/recurso';
 
 @Component({
   selector: 'app-dashboard',
@@ -31,19 +32,19 @@ export class Dashboard {
   private readonly categorias = rxResource({ stream: () => this.categoriasService.listar() });
 
   protected readonly categoriaPorId = computed(
-    () => new Map((this.categorias.value() ?? []).map((c) => [c.id, c])),
+    () => new Map((valor(this.categorias) ?? []).map((c) => [c.id, c])),
   );
 
   protected readonly ultimosLancamentos = computed(() =>
-    (this.lancamentos.value() ?? []).slice(0, 6),
+    (valor(this.lancamentos) ?? []).slice(0, 6),
   );
 
   protected readonly despesas = computed(() =>
-    (this.resumo.value()?.categorias ?? []).filter((c) => c.tipo === 'DESPESA'),
+    (valor(this.resumo)?.categorias ?? []).filter((c) => c.tipo === 'DESPESA'),
   );
 
   protected readonly receitas = computed(() =>
-    (this.resumo.value()?.categorias ?? []).filter((c) => c.tipo === 'RECEITA' && c.total > 0),
+    (valor(this.resumo)?.categorias ?? []).filter((c) => c.tipo === 'RECEITA' && c.total > 0),
   );
 
   protected readonly graficoDespesas = computed(() => {
@@ -60,7 +61,7 @@ export class Dashboard {
   });
 
   protected readonly percentualOrcadoUsado = computed(() => {
-    const r = this.resumo.value();
+    const r = valor(this.resumo);
     if (!r?.totalOrcado) return null;
     const gastoOrcado = this.despesas()
       .filter((d) => d.limite !== null)

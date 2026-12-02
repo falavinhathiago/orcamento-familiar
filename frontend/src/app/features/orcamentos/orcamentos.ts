@@ -11,6 +11,7 @@ import {
   deslocarCompetencia,
   rotuloCompetencia,
 } from '../../core/state/competencia.store';
+import { valor } from '../../core/utils/recurso';
 
 interface LinhaOrcamento {
   categoriaId: string;
@@ -46,11 +47,11 @@ export class Orcamentos {
   });
 
   protected readonly linhas = computed<LinhaOrcamento[]>(() => {
-    const orcamentos = new Map((this.orcamentos.value() ?? []).map((o) => [o.categoriaId, o]));
+    const orcamentos = new Map((valor(this.orcamentos) ?? []).map((o) => [o.categoriaId, o]));
     const gastos = new Map(
-      (this.resumo.value()?.categorias ?? []).map((c) => [c.categoriaId, c.total]),
+      (valor(this.resumo)?.categorias ?? []).map((c) => [c.categoriaId, c.total]),
     );
-    return (this.categorias.value() ?? []).map((c) => ({
+    return (valor(this.categorias) ?? []).map((c) => ({
       categoriaId: c.id,
       nome: c.nome,
       cor: c.cor,

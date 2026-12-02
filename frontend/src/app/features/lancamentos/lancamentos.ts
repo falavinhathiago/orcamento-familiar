@@ -7,6 +7,7 @@ import { CategoriasService } from '../../core/services/categorias.service';
 import { LancamentosService } from '../../core/services/lancamentos.service';
 import { NotificacaoService } from '../../core/services/notificacao.service';
 import { CompetenciaStore } from '../../core/state/competencia.store';
+import { valor } from '../../core/utils/recurso';
 
 @Component({
   selector: 'app-lancamentos',
@@ -48,21 +49,21 @@ export class Lancamentos {
   private readonly tipoForm = signal<TipoCategoria>('DESPESA');
 
   protected readonly categoriaPorId = computed(
-    () => new Map((this.categorias.value() ?? []).map((c) => [c.id, c])),
+    () => new Map((valor(this.categorias) ?? []).map((c) => [c.id, c])),
   );
 
   protected readonly categoriasDoTipo = computed(() =>
-    (this.categorias.value() ?? []).filter((c) => c.tipo === this.tipoForm()),
+    (valor(this.categorias) ?? []).filter((c) => c.tipo === this.tipoForm()),
   );
 
   protected readonly categoriasFiltro = computed(() =>
-    (this.categorias.value() ?? []).filter(
+    (valor(this.categorias) ?? []).filter(
       (c) => !this.filtroTipo() || c.tipo === this.filtroTipo(),
     ),
   );
 
   protected readonly totais = computed(() => {
-    const lista = this.lancamentos.value() ?? [];
+    const lista = valor(this.lancamentos) ?? [];
     const soma = (tipo: TipoCategoria) =>
       lista.filter((l) => l.tipo === tipo).reduce((acc, l) => acc + l.valor, 0);
     const receitas = soma('RECEITA');

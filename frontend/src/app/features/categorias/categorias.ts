@@ -4,6 +4,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Categoria, TipoCategoria } from '../../core/models/models';
 import { CategoriasService } from '../../core/services/categorias.service';
 import { NotificacaoService } from '../../core/services/notificacao.service';
+import { valor } from '../../core/utils/recurso';
 
 @Component({
   selector: 'app-categorias',
@@ -19,7 +20,7 @@ export class Categorias {
   protected readonly categorias = rxResource({ stream: () => this.service.listar() });
 
   protected readonly grupos = computed(() => {
-    const lista = this.categorias.value() ?? [];
+    const lista = valor(this.categorias) ?? [];
     return [
       { titulo: 'Receitas', itens: lista.filter((c) => c.tipo === 'RECEITA') },
       { titulo: 'Despesas', itens: lista.filter((c) => c.tipo === 'DESPESA') },

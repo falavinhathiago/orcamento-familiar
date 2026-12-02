@@ -1,4 +1,8 @@
-@if (resumo.value(); as r) {
+@if (resumo.error()) {
+  <p class="vazio texto-erro">
+    Não foi possível carregar o resumo. Verifique se a API está em execução.
+  </p>
+} @else if (resumo.value(); as r) {
   <section class="cards">
     <article class="card card-receita">
       <span class="card-titulo">Receitas</span>
@@ -115,10 +119,6 @@
       </article>
     </div>
   </section>
-} @else if (resumo.isLoading()) {
+} @else {
   <p class="vazio">Carregando...</p>
-} @else if (resumo.error()) {
-  <p class="vazio texto-erro">
-    Não foi possível carregar o resumo. Verifique se a API está em execução.
-  </p>
 }
