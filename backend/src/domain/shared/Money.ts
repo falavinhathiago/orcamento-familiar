@@ -5,7 +5,7 @@ export class Money {
 
   static fromDecimal(valor: number): Money {
     if (!Number.isFinite(valor)) throw new DomainError('Valor monetário inválido');
-    return new Money(Math.round(valor * 100));
+    return new Money(Math.round(Number((valor * 100).toPrecision(15))));
   }
 
   static fromCentavos(centavos: number): Money {
