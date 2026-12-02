@@ -60,9 +60,33 @@ export class Orcamentos {
     }));
   });
 
-  protected readonly rascunho = linkedSignal<Record<string, string>>(() =>
-    Object.fromEntries(this.linhas().map((l) => [l.categoriaId, l.limite?.toString() ?? ''])),
-  );
+  protected readonly rascunho = linkedSignal<
+    { linhas: LinhaOrcamento[]; competencia: string },
+    Record<string, string>
+  >({
+    source: () => ({
+      linhas: this.linhas(),
+      competencia: rotuloCompetencia(this.store.competencia()),
+    }),
+    computation: ({ linhas, competencia }, anterior) => {
+      const salvo = (l?: LinhaOrcamento) => l?.limite?.toString() ?? '';
+      const linhasAnteriores = new Map(
+        (anterior?.source.linhas ?? []).map((l) => [l.categoriaId, l]),
+      );
+      const mesmaCompetencia = anterior?.source.competencia === competencia;
+      return Object.fromEntries(
+        linhas.map((l) => {
+          const antiga = linhasAnteriores.get(l.categoriaId);
+          const editado =
+            mesmaCompetencia &&
+            antiga !== undefined &&
+            salvo(antiga) === salvo(l) &&
+            anterior!.value[l.categoriaId] !== salvo(antiga);
+          return [l.categoriaId, editado ? anterior!.value[l.categoriaId] : salvo(l)];
+        }),
+      );
+    },
+  });
 
   protected readonly totais = computed(() => {
     const orcadas = this.linhas().filter((l) => l.limite !== null);
@@ -116,6 +140,17 @@ export class Orcamentos {
     this.service.listar(deslocarCompetencia(atual, -1)).subscribe((anteriores) => {
       if (!anteriores.length) {
         this.notificacao.erro(`Não há orçamentos em ${this.mesAnterior()}`);
+        return;
+      }
+      const sobrescritas = anteriores.filter((o) =>
+        this.linhas().some((l) => l.categoriaId === o.categoriaId && l.limite !== null),
+      ).length;
+      if (
+        sobrescritas &&
+        !confirm(
+          `${sobrescritas} categoria(s) já têm limite neste mês e serão substituídas. Continuar?`,
+        )
+      ) {
         return;
       }
       forkJoin(
