@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { Categoria } from '../categoria/Categoria';
 import { TipoCategoria } from '../categoria/TipoCategoria';
-import { Competencia, validarDataIso } from '../shared/Competencia';
+import { Competencia } from '../shared/Competencia';
 import { Entity } from '../shared/Entity';
 import { DomainError } from '../shared/errors';
 import { Money } from '../shared/Money';
@@ -73,12 +73,13 @@ export class Lancamento extends Entity<LancamentoProps> {
     const descricao = (dados.descricao ?? '').trim();
     if (descricao.length < 2 || descricao.length > 120) throw new DomainError('Descrição deve ter entre 2 e 120 caracteres');
     if (!dados.valor.ehPositivo()) throw new DomainError('Valor do lançamento deve ser maior que zero');
+    Competencia.daData(dados.data);
     const responsavel = dados.responsavel?.trim() || null;
     if (responsavel && responsavel.length > 60) throw new DomainError('Responsável deve ter no máximo 60 caracteres');
     return {
       descricao,
       valor: dados.valor,
-      data: validarDataIso(dados.data),
+      data: dados.data,
       categoriaId: dados.categoria.id,
       tipo: dados.categoria.tipo,
       responsavel,
