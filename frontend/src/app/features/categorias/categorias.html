@@ -1,0 +1,63 @@
+<section class="grid-form">
+  <article class="painel">
+    <header class="painel-cabecalho">
+      <h2>{{ editando() ? 'Editar categoria' : 'Nova categoria' }}</h2>
+    </header>
+    <form [formGroup]="form" (ngSubmit)="salvar()" class="formulario">
+      <label class="campo">
+        <span>Nome</span>
+        <input formControlName="nome" placeholder="Ex.: Pets" />
+        @if (form.controls.nome.touched && form.controls.nome.invalid) {
+          <small class="texto-erro">Informe entre 2 e 60 caracteres.</small>
+        }
+      </label>
+      <div class="campos-lado">
+        <label class="campo">
+          <span>Tipo</span>
+          <select formControlName="tipo">
+            <option value="DESPESA">Despesa</option>
+            <option value="RECEITA">Receita</option>
+          </select>
+        </label>
+        <label class="campo">
+          <span>Cor</span>
+          <input type="color" formControlName="cor" />
+        </label>
+      </div>
+      @if (editando()) {
+        <small class="muted">O tipo não pode ser alterado depois de criado.</small>
+      }
+      <div class="acoes">
+        @if (editando()) {
+          <button type="button" class="btn btn-secundario" (click)="cancelar()">Cancelar</button>
+        }
+        <button type="submit" class="btn btn-primario">
+          {{ editando() ? 'Salvar' : 'Criar categoria' }}
+        </button>
+      </div>
+    </form>
+  </article>
+
+  <div class="grid-2">
+    @for (g of grupos(); track g.titulo) {
+      <article class="painel">
+        <header class="painel-cabecalho">
+          <h2>{{ g.titulo }}</h2>
+        </header>
+        @for (c of g.itens; track c.id) {
+          <div class="linha" [class.selecionado]="editando()?.id === c.id">
+            <span class="chip" [style.--cor]="c.cor">{{ c.nome }}</span>
+            <span class="acoes-linha">
+              <button type="button" class="btn-link" (click)="editar(c)">Editar</button>
+              <button type="button" class="btn-link texto-erro" (click)="remover(c)">
+                Remover
+              </button>
+            </span>
+          </div>
+        } @empty {
+          <p class="vazio">Nenhuma categoria.</p>
+        }
+      </article>
+    }
+  </div>
+</section>
